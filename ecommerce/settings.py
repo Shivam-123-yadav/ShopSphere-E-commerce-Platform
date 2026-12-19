@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 
 import os
 # import pymysql
@@ -24,12 +25,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-@0dbq82r@*2j7^nk_yio(xva5a28tknih*38v8zkdfs#pnv50-'
+DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() == "true"
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("Set the DJANGO_SECRET_KEY environment variable.")
+    SECRET_KEY = "django-insecure-local-development-only"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 AUTH_USER_MODEL = "shop.User"
 
@@ -88,7 +94,7 @@ WSGI_APPLICATION = 'ecommerce.wsgi.application'
 # }
 
 CASHFREE_APP_ID = "19423607542b8c55929afa131e632491"
-CASHFREE_SECRET_KEY = "f3556d6285d094eae4722ad1f8ea4490f2b81d83"
+CASHFREE_SECRET_KEY = os.environ.get("CASHFREE_SECRET_KEY", "")
 CASHFREE_SANDBOX = True  # False for production
 # NEW v2 Endpoint - Tested and working
 CASHFREE_API_URL = "https://sandbox.cashfree.com/pg/orders"
